@@ -1,0 +1,171 @@
+@import url("https://fonts.googleapis.com/css2?family=Parisienne&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,700&family=Figtree:wght@300;400;500;600;700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Romantic pink theme */
+    --background: 0.97 0.015 15;
+    --foreground: 0.25 0.04 20;
+
+    --card: 0.99 0.008 10;
+    --card-foreground: 0.25 0.04 20;
+
+    --popover: 0.99 0.008 10;
+    --popover-foreground: 0.25 0.04 20;
+
+    --primary: 0.58 0.19 15;
+    --primary-foreground: 0.99 0.005 10;
+
+    --secondary: 0.92 0.03 330;
+    --secondary-foreground: 0.4 0.08 20;
+
+    --muted: 0.94 0.02 20;
+    --muted-foreground: 0.55 0.04 20;
+
+    --accent: 0.88 0.06 330;
+    --accent-foreground: 0.35 0.08 20;
+
+    --destructive: 0.55 0.2 25;
+    --destructive-foreground: 0.99 0.005 10;
+
+    --border: 0.9 0.03 15;
+    --input: 0.9 0.03 15;
+    --ring: 0.58 0.19 15;
+
+    --radius: 1rem;
+
+    --chart-1: 0.65 0.2 15;
+    --chart-2: 0.7 0.15 330;
+    --chart-3: 0.75 0.12 290;
+    --chart-4: 0.6 0.18 40;
+    --chart-5: 0.8 0.1 180;
+
+    --sidebar: 0.97 0.015 15;
+    --sidebar-foreground: 0.25 0.04 20;
+    --sidebar-primary: 0.58 0.19 15;
+    --sidebar-primary-foreground: 0.99 0.005 10;
+    --sidebar-accent: 0.88 0.06 330;
+    --sidebar-accent-foreground: 0.35 0.08 20;
+    --sidebar-border: 0.9 0.03 15;
+    --sidebar-ring: 0.58 0.19 15;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-body;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+/* Balloon animations */
+@keyframes floatUp {
+  0% {
+    transform: translateY(110vh) translateX(0);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-15vh) translateX(var(--drift));
+    opacity: 0;
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(8px);
+  }
+  75% {
+    transform: translateX(-8px);
+  }
+}
+
+@keyframes bounce-arrow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(10px);
+  }
+}
+
+@keyframes heartFloat {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100px) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes envelopeFlap {
+  0% {
+    transform: rotateX(0deg);
+  }
+  100% {
+    transform: rotateX(-180deg);
+  }
+}
+
+@keyframes letterSlide {
+  0% {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.balloon {
+  animation: floatUp var(--duration) linear var(--delay) infinite;
+  position: fixed;
+  bottom: -100px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bounce-arrow {
+  animation: bounce-arrow 1.2s ease-in-out infinite;
+}
+
+.heart-float {
+  animation: heartFloat 1.5s ease-out forwards;
+}
+
+.letter-slide {
+  animation: letterSlide 0.6s ease-out forwards;
+}
+
+.envelope-flap-open {
+  animation: envelopeFlap 0.6s ease-out forwards;
+  transform-origin: top center;
+}
