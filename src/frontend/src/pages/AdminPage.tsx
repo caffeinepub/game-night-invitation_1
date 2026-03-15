@@ -8,7 +8,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { motion } from "motion/react";
+import { useState } from "react";
 import type { Response } from "../backend.d";
+import { useActor } from "../hooks/useActor";
 import { useInternetIdentity } from "../hooks/useInternetIdentity";
 import { useGetResponses, useIsCallerAdmin } from "../hooks/useQueries";
 
@@ -22,9 +24,38 @@ export default function AdminPage() {
   const { login, clear, loginStatus, identity } = useInternetIdentity();
   const isLoggedIn = loginStatus === "success" && !!identity;
   const isLoggingIn = loginStatus === "logging-in";
+  const { actor } = useActor();
 
-  const { data: isAdmin, isLoading: checkingAdmin } = useIsCallerAdmin();
+  const {
+    data: isAdmin,
+    isLoading: checkingAdmin,
+    refetch: refetchAdmin,
+  } = useIsCallerAdmin();
   const { data: responses, isLoading: loadingResponses } = useGetResponses();
+
+  const [secretInput, setSecretInput] = useState("");
+  const [claiming, setClaiming] = useState(false);
+  const [claimError, setClaimError] = useState("");
+
+  async function handleClaimAdmin() {
+    if (!actor || !secretInput.trim()) return;
+    setClaiming(true);
+    setClaimError("");
+    try {
+      const success = await actor.claimAdmin(secretInput.trim());
+      if (success) {
+        await refetchAdmin();
+      } else {
+        setClaimError(
+          "Incorrect token. Make sure you copy it exactly from the Caffeine dashboard.",
+        );
+      }
+    } catch {
+      setClaimError("Something went wrong. Please try again.");
+    } finally {
+      setClaiming(false);
+    }
+  }
 
   return (
     <div
@@ -68,7 +99,7 @@ export default function AdminPage() {
               Admin Login Required
             </h2>
             <p className="font-body text-sm text-muted-foreground mb-6">
-              Please log in to view the responses.
+              Please log in with Internet Identity to view the responses.
             </p>
             <button
               type="button"
@@ -81,7 +112,9 @@ export default function AdminPage() {
                 boxShadow: "0 4px 20px rgba(255,107,157,0.4)",
               }}
             >
-              {isLoggingIn ? "Logging in..." : "Login 💕"}
+              {isLoggingIn
+                ? "Logging in..."
+                : "Login with Internet Identity 💕"}
             </button>
           </motion.div>
         ) : checkingAdmin ? (
@@ -97,21 +130,51 @@ export default function AdminPage() {
             data-ocid="admin.error_state"
             className="bg-white/80 backdrop-blur-sm rounded-3xl p-10 shadow-soft border border-pink-100 text-center"
           >
-            <p className="text-4xl mb-3">🚫</p>
+            <p className="text-4xl mb-3">🔑</p>
             <h2 className="font-display font-semibold text-foreground mb-2">
-              Not Authorized
+              Set Up Admin Access
             </h2>
-            <p className="font-body text-sm text-muted-foreground mb-4">
-              You don&apos;t have admin access.
+            <p className="font-body text-sm text-muted-foreground mb-6 max-w-sm mx-auto">
+              Enter your admin token to claim admin access. You can find this
+              token in the Caffeine dashboard under your project settings.
             </p>
-            <button
-              type="button"
-              data-ocid="admin.secondary_button"
-              onClick={() => clear()}
-              className="px-6 py-2.5 rounded-full font-body text-sm border-2 border-pink-300 text-pink-500 hover:bg-pink-50 transition-colors"
-            >
-              Logout
-            </button>
+            <div className="max-w-sm mx-auto space-y-3">
+              <input
+                type="password"
+                data-ocid="admin.input"
+                placeholder="Paste your admin token here"
+                value={secretInput}
+                onChange={(e) => setSecretInput(e.target.value)}
+                className="w-full px-4 py-3 rounded-2xl border border-pink-200 font-body text-sm focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white/90"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") void handleClaimAdmin();
+                }}
+              />
+              {claimError && (
+                <p className="font-body text-xs text-red-400">{claimError}</p>
+              )}
+              <button
+                type="button"
+                data-ocid="admin.submit_button"
+                onClick={() => void handleClaimAdmin()}
+                disabled={claiming || !secretInput.trim()}
+                className="w-full px-8 py-3 rounded-full font-body font-semibold text-white text-sm transition-all disabled:opacity-50"
+                style={{
+                  background: "linear-gradient(135deg, #FF6B9D, #E84393)",
+                  boxShadow: "0 4px 20px rgba(255,107,157,0.4)",
+                }}
+              >
+                {claiming ? "Verifying..." : "Claim Admin Access"}
+              </button>
+              <button
+                type="button"
+                data-ocid="admin.secondary_button"
+                onClick={() => clear()}
+                className="w-full px-6 py-2.5 rounded-full font-body text-sm border-2 border-pink-300 text-pink-500 hover:bg-pink-50 transition-colors"
+              >
+                Logout
+              </button>
+            </div>
           </motion.div>
         ) : (
           <motion.div
